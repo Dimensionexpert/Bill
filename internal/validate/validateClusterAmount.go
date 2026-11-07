@@ -7,20 +7,19 @@ import (
 	"github.com/Dimensionexpert/Bills/internal/models/data"
 )
 
-func GetTotalAmountsCluster(schoolsByclusterInfo []data.SchoolsByCluster) (clusterWiseServedTotal []int, clusterWiseAmountTotal []int, err error) {
-
+func GetTotalAmountsCluster(
+	schoolsByclusterInfo []data.SchoolsByCluster,
+) (clusterWiseAmountTotal []int, err error) {
 	var clusterWiseTotalAmount []int
-	var clusterWiseTotalServed []int
-	for i := range schoolsByclusterInfo {
-		AmountlTotal := 0
-		ServedTotal := 0
 
+	for i := range schoolsByclusterInfo {
+		amountTotal := 0
 		school := schoolsByclusterInfo[i].Schools
 
 		for j := range school {
 			amount, err := strconv.Atoi(school[j].Amount)
 			if err != nil {
-				return nil, nil, fmt.Errorf(
+				return nil, fmt.Errorf(
 					":( invalid amount for school %s in cluster %s: %w",
 					school[j].UDISECode,
 					schoolsByclusterInfo[i].ClusterName,
@@ -28,61 +27,37 @@ func GetTotalAmountsCluster(schoolsByclusterInfo []data.SchoolsByCluster) (clust
 				)
 			}
 
-			served, err := strconv.Atoi(school[j].MealsServed)
-			if err != nil {
-				return nil, nil, fmt.Errorf(
-					":( invalid meals served for school %s in cluster %s: %w",
-					school[j].UDISECode,
-					schoolsByclusterInfo[i].ClusterName,
-					err,
-				)
-			}
-			AmountlTotal += amount
-			ServedTotal += served
+			amountTotal += amount
 		}
-		clusterWiseTotalAmount = append(clusterWiseTotalAmount, AmountlTotal)
-		clusterWiseTotalServed = append(clusterWiseTotalServed, ServedTotal)
 
+		clusterWiseTotalAmount = append(clusterWiseTotalAmount, amountTotal)
 	}
 
-	return clusterWiseTotalServed, clusterWiseTotalAmount, nil
+	return clusterWiseTotalAmount, nil
 }
 
-func ValidateClusterTotals(clusterServedAmount []data.ServedAmount, clusterWiseServedTotal, clusterWiseAmountTotal []int) (bool, error) {
-	// since clusterServedAmount stores a struct that holds Served, Amount respectively
-	// {2377 3684} like this. here {Served:2377 Amount:3684} as string and this data is extracted from csv.
-	// we comparing this with our totals calculated by GetTotalAmountsCluster()
-	if len(clusterServedAmount) != len(clusterWiseServedTotal) ||
-		len(clusterServedAmount) != len(clusterWiseAmountTotal) {
+func ValidateClusterTotals(
+	clusterServedAmount []data.Amount,
+	clusterWiseAmountTotal []int,
+) (bool, error) {
+	// since clusterServedAmount stores a struct that holds Served and Amount respectively
+	// {2377 3684} like this. here {Served:2377 Amount:3684} as strings and this data is extracted from CSV.
+	// we're comparing this with our totals calculated by GetTotalAmountsCluster()
+
+	if len(clusterServedAmount) != len(clusterWiseAmountTotal) {
 		return false, fmt.Errorf(
-			":( cluster totals length mismatch: source=%d, calculated served=%d, calculated amount=%d",
+			":( cluster totals length mismatch: source=%d, calculated amount=%d",
 			len(clusterServedAmount),
-			len(clusterWiseServedTotal),
 			len(clusterWiseAmountTotal),
 		)
 	}
-	for i := range clusterWiseServedTotal {
 
-		served, err := strconv.Atoi(clusterServedAmount[i].Served)
-		if err != nil {
-			return false, fmt.Errorf(
-				":( invalid served value %q at cluster idx %d: %w",
-				clusterServedAmount[i].Served, i, err,
-			)
-		}
-
+	for i := range clusterServedAmount {
 		amount, err := strconv.Atoi(clusterServedAmount[i].Amount)
 		if err != nil {
 			return false, fmt.Errorf(
 				":( invalid amount value %q at cluster idx %d: %w",
 				clusterServedAmount[i].Amount, i, err,
-			)
-		}
-
-		if clusterWiseServedTotal[i] != served {
-			return false, fmt.Errorf(
-				":( served mismatch at cluster idx %d: calculated %d, got %d",
-				i, clusterWiseServedTotal[i], served,
 			)
 		}
 

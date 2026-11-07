@@ -1,7 +1,6 @@
 INSERT INTO schools (
 	cluster_code,
-	school_code,
-	school_name
+	school_code
 )
-VALUES (?,?,?)
+VALUES (?,?)
 ON CONFLICT DO NOTHING;

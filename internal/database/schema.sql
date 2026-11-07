@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS clusters (
 CREATE TABLE IF NOT EXISTS schools (
     cluster_code TEXT NOT NULL,
     school_code TEXT PRIMARY KEY,
-    school_name TEXT NOT NULL,
+    -- school_name TEXT NOT NULL,
 
     FOREIGN KEY (cluster_code)
         REFERENCES clusters(cluster_code)
@@ -93,8 +93,8 @@ CREATE TABLE IF NOT EXISTS school_reports (
     month INTEGER NOT NULL
         CHECK (month BETWEEN 1 AND 12),
     school_code TEXT NOT NULL,
-    served INTEGER NOT NULL
-        CHECK (served >= 0),
+    -- served INTEGER NOT NULL
+    --     CHECK (served >= 0),
     amount INTEGER NOT NULL
         CHECK (amount >= 0),
 

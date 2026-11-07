@@ -27,8 +27,8 @@ func GetSchool(record [][]string, index []int) (data.School, error) {
 
 	return data.School{
 		UDISECode:   strings.TrimSpace(record[idx][2]),
-		SchoolName:  strings.TrimSpace(record[idx][4]),
-		MealsServed: strings.TrimSpace(record[idx][6]),
+		// SchoolName:  strings.TrimSpace(record[idx][4]),
+		// MealsServed: strings.TrimSpace(record[idx][6]),
 		Amount:      strings.TrimSpace(record[idx][8]),
 	}, nil
 }
