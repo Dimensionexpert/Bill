@@ -10,7 +10,7 @@ func ValidateInputs(
 	blockNamenCode []data.Block,
 	clusterNamenCode []data.Cluster,
 	schoolsByclusterInfo []data.SchoolsByCluster,
-	blockServedAmount, clusterServedAmount []data.ServedAmount,
+	blockServedAmount, clusterServedAmount []data.Amount,
 	year, month int,
 ) error {
 

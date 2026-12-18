@@ -56,15 +56,15 @@ func GetBlockServedAmountIDs(record [][]string) ([]int, error) {
 	return index, nil
 }
 
-func GetBlockServedAmount(record [][]string, index []int) ([]data.ServedAmount, error) {
-	var blockTotal []data.ServedAmount
+func GetBlockServedAmount(record [][]string, index []int) ([]data.Amount, error) {
+	var blockTotal []data.Amount
 	blockinfo, err := GetServedAmount(record, index)
 	if err != nil {
 		return nil, fmt.Errorf(":( can't get the code and name of cluster:%w", err)
 	}
 	for i, _ := range index {
-		blockTotal = append(blockTotal, data.ServedAmount{
-			Served: blockinfo[i].First,
+		blockTotal = append(blockTotal, data.Amount{
+			// Served: blockinfo[i].First,
 			Amount: blockinfo[i].Second,
 		})
 	}

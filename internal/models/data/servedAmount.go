@@ -1,6 +1,5 @@
 package data
 
-type ServedAmount struct {
-	Served string
+type Amount struct {
 	Amount string
 }
