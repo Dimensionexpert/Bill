@@ -64,7 +64,6 @@ func GetClusterServedAmount(record [][]string, index []int) ([]data.Amount, erro
 	}
 	for i, _ := range index {
 		clustersTotals = append(clustersTotals, data.Amount{
-			// Served: clusterInfo[i].First,
 			Amount: clusterInfo[i].Second,
 		})
 	}

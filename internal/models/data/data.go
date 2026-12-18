@@ -18,4 +18,5 @@ type Data struct {
 	Second string
 }
 
-
+// altho the served filed is now the deprecated filed bt this struct is used for both name and code and amount and served hence keeping both fields
+// i.e  first and second intact here and i think i better go to sleep now.

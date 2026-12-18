@@ -5,9 +5,9 @@ import (
 	"time"
 
 	"github.com/Dimensionexpert/Bills/internal/database"
+	"github.com/Dimensionexpert/Bills/internal/excel"
 	"github.com/Dimensionexpert/Bills/internal/validate"
 
-	"github.com/Dimensionexpert/Bills/internal/excel"
 	"github.com/Dimensionexpert/Bills/internal/helpers"
 	"github.com/xuri/excelize/v2"
 )
@@ -16,13 +16,13 @@ func main() {
 	// ---------------------------------
 	// open the csv
 	// ---------------------------------
-	record, err := helpers.Open("./source/Apr/c68.csv")
+	record, err := helpers.Open("./source/ambegoan/Nov/s68.csv")
 	if err != nil {
-		fmt.Printf("can't fking open the file %s", err)
+		fmt.Printf(":( can't fking open the file %s", err)
 		return
 	}
 
-	bank, err := helpers.Open("./source/sources/bank.csv")
+	bank, err := helpers.Open("./source/sources/AmbegaonBankInfo.csv")
 	if err != nil {
 		fmt.Printf("can't fking open the file %s", err)
 		return
@@ -197,14 +197,14 @@ func main() {
 	fmt.Printf("The clusterCode:%s clusterName:%s have schools:%v\n", schoolsByclusterInfo[0].CLusterCode, schoolsByclusterInfo[0].ClusterName, schoolsByclusterInfo[0].Schools)
 
 	// ---------------------------------
-	// database op
+	// database operations
 	// ---------------------------------
 
 	// this variables (year month section scope) are temporarily declared here, i want this as input from user.
 	// altho i am thinking since the the section and sope parsing is pretty consistent from the csv i can leave it like this,
 	// so user have less inputs.
 	year := 2026
-	month := 4
+	month := 11
 	section, scope, err := helpers.GetSectionScope(record)
 
 	if err != nil {

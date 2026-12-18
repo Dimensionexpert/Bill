@@ -5,7 +5,7 @@
 
 # Generated output
 output/
-*.xlsx
+./*.xlsx
 
 # Environment and editor files
 .env
@@ -16,3 +16,4 @@ source/
 
 # Personal development journal
 /timeline
+database.sqbpro
