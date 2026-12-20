@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 )
 
-func Open(path string) ([][]string, error) {
+func OpenCsv(path string) ([][]string, error) {
 	file, err := os.Open(path)
 	if err != nil {
 		return nil, fmt.Errorf(":( can't open the file-%s : %w", filepath.Base(path), err)

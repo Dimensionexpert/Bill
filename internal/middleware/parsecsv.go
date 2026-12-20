@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"context"
 	"fmt"
 
 	"github.com/Dimensionexpert/Bills/internal/helpers"
@@ -8,9 +9,9 @@ import (
 	"github.com/Dimensionexpert/Bills/internal/validate"
 )
 
-func ParseCsv(path string) (data.ImportResult, error) {
+func ParseCsv(ctx context.Context, path string) (data.ImportResult, error) {
 	// Opening the CSV
-	record, err := helpers.Open(path)
+	record, err := helpers.OpenCsv(path)
 	if err != nil {
 		return data.ImportResult{}, fmt.Errorf("opening CSV %q: %w", path, err)
 	}

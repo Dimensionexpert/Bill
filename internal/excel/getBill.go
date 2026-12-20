@@ -122,6 +122,6 @@ func GetBill(f *excelize.File, data []data.Fdata) error {
 
 	}
 
-	return f.SaveAs("./output/ambegaon/ambegaon_Nov.xlsx")
+	return f.SaveAs("./output/test1.xlsx")
 
 }
