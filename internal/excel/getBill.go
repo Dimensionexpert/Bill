@@ -2,12 +2,13 @@ package excel
 
 import (
 	"fmt"
+	"path/filepath"
 
 	"github.com/Dimensionexpert/Bills/internal/models/data"
 	"github.com/xuri/excelize/v2"
 )
 
-func GetBill(f *excelize.File, data []data.Fdata) error {
+func GetBill(f *excelize.File, data []data.Fdata, outputDir string) error {
 	s := "sheet1"
 
 	for i, school := range data {
@@ -122,6 +123,6 @@ func GetBill(f *excelize.File, data []data.Fdata) error {
 
 	}
 
-	return f.SaveAs("./output/test1.xlsx")
+	return f.SaveAs(filepath.Join(outputDir, data[0].BlockName+".xlsx"))
 
 }

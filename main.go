@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"os"
 	"time"
 
 	"github.com/Dimensionexpert/Bills/internal/config"
@@ -15,19 +16,29 @@ import (
 )
 
 func main() {
-
 	if err := run(); err != nil {
 		fmt.Println("ShapoBill:", err)
+		os.Exit(1)
 	}
 }
 
 func run() error {
 	year := 2026
 	month := 11
+
+	// Initialize application paths.
 	path, err := config.NewPaths()
 	if err != nil {
-		return err
+		return fmt.Errorf("initialize paths: %w", err)
 	}
+
+	// Load persistent configuration.
+	outputDir, err := config.LoadConfig(path.ConfigFile, path.OutputDir)
+	if err != nil {
+		return fmt.Errorf("load configuration: %w", err)
+	}
+	path.OutputDir = outputDir
+
 	// Open database.
 	db, err := database.Open(path.DatabaseFile)
 	if err != nil {
@@ -35,44 +46,43 @@ func run() error {
 	}
 	defer db.Close()
 
-	// Parse bank information and insert into db.
-
+	// Import bank information.
 	if err := middleware.ImportBankInformation(db, path.BankInfoDir); err != nil {
 		return fmt.Errorf("import bank information: %w", err)
 	}
 
-	// Csv parsing pipeline
-	g, ctx := errgroup.WithContext(context.Background())
-
+	// Select monthly CSV files.
 	files, err := middleware.PickFiles()
 	if err != nil {
 		return err
 	}
+
 	if len(files) != 4 {
 		return fmt.Errorf("expected 4 CSV files, got %d", len(files))
 	}
 
-	// Parse monthly CSV files.
+	// Parse monthly CSV files concurrently.
+	g, ctx := errgroup.WithContext(context.Background())
 	results := make([]data.ImportResult, len(files))
 
-	for i, path := range files {
-
+	for i, file := range files {
 		g.Go(func() error {
-			result, err := middleware.ParseCsv(ctx, path)
+			result, err := middleware.ParseCsv(ctx, file)
 			if err != nil {
-				return fmt.Errorf("parse %s: %w", path, err)
+				return fmt.Errorf("parse %s: %w", file, err)
 			}
+
 			results[i] = result
 			return nil
 		})
 	}
 
 	if err := g.Wait(); err != nil {
-		return err
+		return fmt.Errorf("parse monthly files: %w", err)
 	}
 
 	// Insert monthly billing data atomically.
-	dbCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	dbCtx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
 	if err := database.InsertMonthlyData(db, dbCtx, results, year, month); err != nil {
@@ -86,14 +96,15 @@ func run() error {
 	}
 	defer template.Close()
 
-	// Retrieve final data and generate Excel.
+	// Retrieve final billing data.
 	finalData, err := database.GetFinal(db, year, month)
 	if err != nil {
 		return fmt.Errorf("retrieve final billing data: %w", err)
 	}
 
-	if err := excel.GetBill(template, finalData); err != nil {
-		return err
+	// Generate Excel output.
+	if err := excel.GetBill(template, finalData, path.OutputDir); err != nil {
+		return fmt.Errorf("generate Excel bill: %w", err)
 	}
 
 	return nil
