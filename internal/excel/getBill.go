@@ -8,8 +8,9 @@ import (
 	"github.com/xuri/excelize/v2"
 )
 
-func GetBill(f *excelize.File, data []data.Fdata, outputDir string) error {
+func GetBill(f *excelize.File, data []data.Fdata, outputDir string, year, month int) error {
 	s := "sheet1"
+	lastrow := len(data) + 2
 
 	for i, school := range data {
 		row := i + 2
@@ -90,19 +91,23 @@ func GetBill(f *excelize.File, data []data.Fdata, outputDir string) error {
 		if err := f.SetCellValue(s, fmt.Sprintf("AB%d", row), school.CentralPrimaryAmount.Float64); err != nil {
 			return err
 		}
-		if err := f.SetCellValue(s, fmt.Sprintf("AC%d", row), school.StatePrimaryAmount.Float64); err != nil {
+
+		if err := f.SetCellValue(s, fmt.Sprintf("AC%d", row), school.CentralUpperPrimaryAmount.Float64); err != nil {
 			return err
 		}
-		if err := f.SetCellValue(s, fmt.Sprintf("AD%d", row), school.PrimaryTotal); err != nil {
+
+		if err := f.SetCellValue(s, fmt.Sprintf("AD%d", row), school.CentralTotal); err != nil {
 			return err
 		}
-		if err := f.SetCellValue(s, fmt.Sprintf("AE%d", row), school.CentralUpperPrimaryAmount.Float64); err != nil {
+
+		if err := f.SetCellValue(s, fmt.Sprintf("AE%d", row), school.StatePrimaryAmount.Float64); err != nil {
 			return err
 		}
+
 		if err := f.SetCellValue(s, fmt.Sprintf("AF%d", row), school.StateUpperPrimaryAmount.Float64); err != nil {
 			return err
 		}
-		if err := f.SetCellValue(s, fmt.Sprintf("AG%d", row), school.UpperPrimaryTotal); err != nil {
+		if err := f.SetCellValue(s, fmt.Sprintf("AG%d", row), school.StateTotal); err != nil {
 			return err
 		}
 		if err := f.SetCellValue(s, fmt.Sprintf("AH%d", row), school.GrossTotal); err != nil {
@@ -122,7 +127,23 @@ func GetBill(f *excelize.File, data []data.Fdata, outputDir string) error {
 		}
 
 	}
+	columnsT := []string{"AB", "AC", "AD", "AE", "AF", "AG", "AH"}
+	columnsR := []string{"AK", "AL", "AM"}
+	for _, col := range columnsT {
+		formula := fmt.Sprintf("SUM(%s2:%s%d)", col, col, lastrow-1)
 
-	return f.SaveAs(filepath.Join(outputDir, data[0].BlockName+".xlsx"))
+		if err := f.SetCellFormula(s, fmt.Sprintf("%s%d", col, lastrow), formula); err != nil {
+			return fmt.Errorf("set total formula for column %s: %w", col, err)
+		}
+	}
+	for _, col := range columnsR {
+		formula := fmt.Sprintf("ROUND(SUM(%s2:%s%d),0)", col, col, lastrow-1)
 
+		if err := f.SetCellFormula(s, fmt.Sprintf("%s%d", col, lastrow), formula); err != nil {
+			return fmt.Errorf("set rounded total for column %s: %w", col, err)
+		}
+	}
+
+	filename := fmt.Sprintf("%s_%d_%d.xlsx", data[0].BlockName, year, month)
+	return f.SaveAs(filepath.Join(outputDir, filename))
 }

@@ -17,6 +17,7 @@ WITH cp AS (
       AND section = 'PRIMARY'
       AND year = ?
       AND month = ?
+
 ),
 	cup AS (
 		SELECT
@@ -27,6 +28,7 @@ WITH cp AS (
       AND section = 'UPPER_PRIMARY'
       AND year = ?
       AND month = ?
+
 ),
 	sup AS (
     SELECT
@@ -37,6 +39,7 @@ WITH cp AS (
       AND section = 'UPPER_PRIMARY'
       AND year = ?
       AND month = ?
+
 )
 SELECT
     b.block_code,
@@ -60,14 +63,14 @@ SELECT
     sb.account_number,
 
     COALESCE(cp.amount, 0) AS Central_Primary,
-    COALESCE(sp.amount, 0) AS State_Primary,
-    COALESCE(cp.amount, 0) + COALESCE(sp.amount, 0) AS Primary_Total,
-
     COALESCE(cup.amount, 0) AS Central_Upper_Primary,
-    COALESCE(sup.amount, 0) AS State_Upper_Primary,
-    COALESCE(cup.amount, 0) + COALESCE(sup.amount, 0) AS Upper_Primary_Total,
+    COALESCE(cp.amount, 0) + COALESCE(cup.amount, 0) AS Central_Total,
 
-	COALESCE(cp.amount, 0) + COALESCE(sp.amount, 0)+COALESCE(cup.amount, 0) + COALESCE(sup.amount, 0) AS Gross_Toal,
+    COALESCE(sp.amount, 0) AS State_Primary,
+    COALESCE(sup.amount, 0) AS State_Upper_Primary,
+    COALESCE(sp.amount, 0) + COALESCE(sup.amount, 0) AS State_Total,
+
+	COALESCE(cp.amount, 0) + COALESCE(sp.amount, 0)+COALESCE(cup.amount, 0) + COALESCE(sup.amount, 0) AS Gross_Total,
 
 	COALESCE((COALESCE(cp.amount, 0) + COALESCE(sp.amount, 0)+COALESCE(cup.amount, 0) + COALESCE(sup.amount, 0))*0.7340,0) AS General,
 	COALESCE((COALESCE(cp.amount, 0) + COALESCE(sp.amount, 0)+COALESCE(cup.amount, 0) + COALESCE(sup.amount, 0))*0.1384,0) AS SC,
@@ -86,4 +89,6 @@ LEFT JOIN sp
 LEFT JOIN cup
 	ON s.school_code = cup.school_code
 LEFT JOIN sup
-	ON s.school_code = sup.school_code;
+	ON s.school_code = sup.school_code
+
+WHERE b.block_code = ?;

@@ -12,18 +12,21 @@ import (
 //go:embed queries/getAll.sql
 var query string
 
-func GetFinal(db *sql.DB, year, month int) ([]data.Fdata, error) {
+func GetFinal(db *sql.DB, year, month int, blockcode string) ([]data.Fdata, error) {
 
 	rows, err := db.Query(
 		query,
-		year, month, // STATE PRIMARY
-		year, month, // STATE UPPER_PRIMARY
 		year, month, // CENTRAL PRIMARY
+		year, month, // STATE PRIMARY
 		year, month, // CENTRAL UPPER_PRIMARY
+		year, month, // STATE UPPER_PRIMARY
+		blockcode,
 	)
 	if err != nil {
-		return nil, fmt.Errorf(":( error scanning rows %s", err)
+		return nil, fmt.Errorf("query final billing data: %w", err)
 	}
+	defer rows.Close()
+
 	var results []data.Fdata
 
 	for rows.Next() {
@@ -51,12 +54,12 @@ func GetFinal(db *sql.DB, year, month int) ([]data.Fdata, error) {
 			&d.AccountNumber,
 
 			&d.CentralPrimaryAmount,
-			&d.StatePrimaryAmount,
-			&d.PrimaryTotal,
-
 			&d.CentralUpperPrimaryAmount,
+			&d.CentralTotal,
+
+			&d.StatePrimaryAmount,
 			&d.StateUpperPrimaryAmount,
-			&d.UpperPrimaryTotal,
+			&d.StateTotal,
 
 			&d.GrossTotal,
 			&d.Gen,
@@ -66,7 +69,6 @@ func GetFinal(db *sql.DB, year, month int) ([]data.Fdata, error) {
 		if err != nil {
 			return nil, fmt.Errorf("failed to scan report row: %w", err)
 		}
-		defer rows.Close()
 
 		results = append(results, d)
 
