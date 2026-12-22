@@ -8,11 +8,7 @@ import (
 	models "github.com/Dimensionexpert/Bills/internal/models/config"
 )
 
-func SaveConfig(configPath string, outputdir string) error {
-	conf := models.Config{
-		OutputDir: outputdir,
-	}
-
+func SaveConfig(configPath string, conf models.Config) error {
 	data, err := json.MarshalIndent(conf, "", "  ")
 	if err != nil {
 		return fmt.Errorf("marshalling config: %w", err)

@@ -6,41 +6,49 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/Dimensionexpert/Bills/internal/middleware"
 	models "github.com/Dimensionexpert/Bills/internal/models/config"
 )
 
-func LoadConfig(path string, defaultOutputDir string) (string, error) {
+func LoadConfig(path string, defaults models.Config) (models.Config, error) {
 	var conf models.Config
 
-	config, err := os.ReadFile(path)
+	data, err := os.ReadFile(path)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
-			return defaultOutputDir, nil
+			return defaults, nil
 		}
-		return "", fmt.Errorf("reading config: %w", err)
+		return models.Config{}, fmt.Errorf("reading config: %w", err)
 	}
 
-	if err := json.Unmarshal(config, &conf); err != nil {
-		// Invalid config: fall back to default.
-		return defaultOutputDir, nil
+	if err := json.Unmarshal(data, &conf); err != nil {
+		return defaults, nil
 	}
 
 	// Empty output directory: use default.
 	if conf.OutputDir == "" {
-		return defaultOutputDir, nil
+		conf.OutputDir = defaults.OutputDir
 	}
 
-	info, err := os.Stat(conf.OutputDir)
+	if conf.BankInfoDir == "" {
+		conf.BankInfoDir = defaults.BankInfoDir
+	}
+
+	exists, err := middleware.FolderExists(conf.OutputDir)
 	if err != nil {
-		if errors.Is(err, os.ErrNotExist) {
-			return defaultOutputDir, nil
-		}
-		return "", fmt.Errorf("checking output directory: %w", err)
+		return models.Config{}, fmt.Errorf("checking output directory: %w", err)
+	}
+	if !exists {
+		conf.OutputDir = defaults.OutputDir
 	}
 
-	if !info.IsDir() {
-		return defaultOutputDir, nil
+	exists, err = middleware.FolderExists(conf.BankInfoDir)
+	if err != nil {
+		return models.Config{}, fmt.Errorf("checking bank information directory: %w", err)
+	}
+	if !exists {
+		conf.BankInfoDir = defaults.BankInfoDir
 	}
 
-	return conf.OutputDir, nil
+	return conf, nil
 }

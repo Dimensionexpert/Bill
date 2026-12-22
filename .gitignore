@@ -5,7 +5,7 @@
 
 # Generated output
 output/
-./*.xlsx
+/*.xlsx
 
 # Environment and editor files
 .env

@@ -57,7 +57,7 @@ func PickFiles() ([]string, error) {
 	return files, nil
 }
 
-func folderExists(path string) (bool, error) {
+func FolderExists(path string) (bool, error) {
 	info, err := os.Stat(path)
 	if err != nil {
 		if os.IsNotExist(err) {

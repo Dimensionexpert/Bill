@@ -5,34 +5,39 @@ import (
 
 	"github.com/Dimensionexpert/Bills/internal/config"
 	"github.com/Dimensionexpert/Bills/internal/database"
+	models "github.com/Dimensionexpert/Bills/internal/models/config"
 )
 
 func New() (*App, error) {
-	// Initialize paths.
 	path, err := config.NewPaths()
 	if err != nil {
 		return nil, fmt.Errorf("initialize paths: %w", err)
 	}
 
-	// Load persistent configuration.
-	outputDir, err := config.LoadConfig(path.ConfigFile, path.OutputDir)
+	defaults := models.Config{
+		OutputDir:   path.OutputDir,
+		BankInfoDir: path.BankInfoDir,
+	}
+
+	conf, err := config.LoadConfig(path.ConfigFile, defaults)
 	if err != nil {
 		return nil, fmt.Errorf("load configuration: %w", err)
 	}
-	path.OutputDir = outputDir
 
-	// Open database.
+	path.OutputDir = conf.OutputDir
+	path.BankInfoDir = conf.BankInfoDir
+
 	db, err := database.Open(path.DatabaseFile)
 	if err != nil {
 		return nil, fmt.Errorf("open database: %w", err)
 	}
 
-	app := &App{
+	application := &App{
 		DB:   db,
 		Path: path,
 	}
 
-	return app, nil
+	return application, nil
 }
 
 func (a *App) Close() error {
