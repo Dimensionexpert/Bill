@@ -32,14 +32,14 @@ type Fdata struct {
 
 	// Individual amounts
 	CentralPrimaryAmount      sql.NullFloat64
-	StatePrimaryAmount        sql.NullFloat64
 	CentralUpperPrimaryAmount sql.NullFloat64
+	StatePrimaryAmount        sql.NullFloat64
 	StateUpperPrimaryAmount   sql.NullFloat64
 
 	// Calculated totals
-	PrimaryTotal      float64
-	UpperPrimaryTotal float64
-	GrossTotal        float64
+	CentralTotal float64
+	StateTotal   float64
+	GrossTotal   float64
 
 	// Allocations
 	Gen float64

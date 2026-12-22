@@ -1,6 +1,7 @@
 package helpers
 
 import (
+	"fmt"
 	"strings"
 
 	"github.com/Dimensionexpert/Bills/internal/models/data"
@@ -22,12 +23,23 @@ func GetSchoolInfoIdx(record [][]string, blockCode string) ([]int, error) {
 
 }
 
-func GetSchool(record [][]string, index []int) (data.School, error) {
-	idx := index[0]
+func GetSchool(record [][]string, idx int) (data.School, error) {
+	if idx < 0 || idx >= len(record) {
+		return data.School{}, fmt.Errorf("invalid row index: %d", idx)
+	}
+
+	row := record[idx]
+
+	if len(row) < 3 {
+		return data.School{}, fmt.Errorf(
+			"row %d has insufficient columns: got %d",
+			idx, len(row),
+		)
+	}
 
 	return data.School{
-		UDISECode: strings.TrimSpace(record[idx][2]),
-		Amount:    strings.TrimSpace(record[idx][8]),
+		UDISECode: strings.TrimSpace(row[2]),
+		Amount:    strings.TrimSpace(row[8]),
 	}, nil
 }
 
@@ -35,9 +47,9 @@ func GetSchools(record [][]string, indexes []int) ([]data.School, error) {
 	var schools []data.School
 
 	for _, idx := range indexes {
-		school, err := GetSchool(record, []int{idx})
+		school, err := GetSchool(record, idx)
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("getting school at row %d: %w", idx, err)
 		}
 
 		schools = append(schools, school)
@@ -45,26 +57,3 @@ func GetSchools(record [][]string, indexes []int) ([]data.School, error) {
 
 	return schools, nil
 }
-
-//deprecated
-
-// func GetUDISENameServedAmounts(record [][]string, index []int) ([]data.School, error) {
-// 	var schoolInfo []data.School
-
-// 	for _, idx := range index {
-// 		udise := strings.TrimSpace(record[idx][2])
-// 		schoolName := strings.TrimSpace(record[idx][4])
-// 		mealServed := strings.TrimSpace(record[idx][6])
-// 		amount := strings.TrimSpace(record[idx][8])
-
-// 		schoolInfo = append(schoolInfo, data.School{
-// 			UDISECode:   udise,
-// 			SchoolName:  schoolName,
-// 			MealsServed: mealServed,
-// 			Amount:      amount,
-// 		})
-
-// 	}
-// 	return schoolInfo, nil
-
-// }
